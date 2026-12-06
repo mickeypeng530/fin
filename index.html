@@ -2311,6 +2311,7 @@ function renderSettings() {
 
 function saveSettings() {
   db.settings = {
+    ...db.settings, // 保留表單沒有的欄位(如 taxBracket),避免存設定時被洗掉
     monthlyShort: +document.getElementById('cfg-monthly-short').value,
     monthlyLong: +document.getElementById('cfg-monthly-long').value,
     rateShort: +document.getElementById('cfg-rate-short').value / 100,
