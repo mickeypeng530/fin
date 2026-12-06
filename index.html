@@ -630,6 +630,21 @@
           <input type="number" id="in-us-arkx" placeholder="0" step="1" data-stock="ARKX" data-market="US">
           <div class="price-info" id="price-us-arkx"></div>
         </div>
+        <div class="input-group">
+          <label>VWRA(複委託)</label>
+          <input type="number" id="in-us-vwra" placeholder="0" step="1" data-stock="VWRA" data-market="US">
+          <div class="price-info" id="price-us-vwra"></div>
+        </div>
+        <div class="input-group">
+          <label>ANT Anthropic</label>
+          <input type="number" id="in-us-ant" placeholder="0" step="1" data-stock="ANT" data-market="US">
+          <div class="price-info" id="price-us-ant"></div>
+        </div>
+        <div class="input-group">
+          <label>SPCX SpaceX</label>
+          <input type="number" id="in-us-spcx" placeholder="0" step="1" data-stock="SPCX" data-market="US">
+          <div class="price-info" id="price-us-spcx"></div>
+        </div>
       </div>
     </div>
 
@@ -866,11 +881,12 @@ const STOCK_API_URL = 'https://stock-price.mickeypeng530530.workers.dev/';
 // Stock definitions with TSMC weight for concentration calc
 const STOCK_DEFS = {
   // Taiwan stocks
-  // tsmcWeight/techWeight = 該標的的台積電/科技「含量」(look-through 估計值, as of 2026-Q3 校正;會隨指數成分漂移,需定期校正)
+  // tsmcWeight/techWeight = 該標的的台積電/科技「含量」(look-through 估計值, as of 2026-Q4 校正;會隨指數成分漂移,需定期校正)
   // Q3 校正重點:0050/006208 台積電 61%→59%;0056 已完全剔除台積電、但科技含量 15%→60%(成分大轉向);00929 6月換股出清台積電
-  '0050': { name: '台灣50', market: 'TW', tsmcWeight: 0.59, techWeight: 0.88 },
-  '006208': { name: '富邦50', market: 'TW', tsmcWeight: 0.59, techWeight: 0.88 },
-  '0056': { name: '高股息', market: 'TW', tsmcWeight: 0, techWeight: 0.60 },
+  // Q4 校正重點:0050/006208 台積電 59%→60%;0056 電子類 60%→51%(金融升至 29%);QQQ 內含 NVDA 8.3%→5.7%(SPCX 納入後稀釋)
+  '0050': { name: '台灣50', market: 'TW', tsmcWeight: 0.60, techWeight: 0.88 },
+  '006208': { name: '富邦50', market: 'TW', tsmcWeight: 0.60, techWeight: 0.88 },
+  '0056': { name: '高股息', market: 'TW', tsmcWeight: 0, techWeight: 0.51 },
   '00720B': { name: '元大投資級公司債', market: 'TW', tsmcWeight: 0, techWeight: 0, cls: 'bond' },
   '00865B': { name: '國泰US短期公債', market: 'TW', tsmcWeight: 0, techWeight: 0, cls: 'bond' }, // 美元避險桶:累積型不配息、底層美債(算美元/債,不算美股缺口)
   '00929': { name: '復華台灣科技優息', market: 'TW', tsmcWeight: 0, techWeight: 0.80 },
@@ -880,18 +896,18 @@ const STOCK_DEFS = {
   // US stocks
   // cls = 資產類別(組合閘門 gate 4 用):broad=寬基/區域分散 ETF(增倉首選候選)、bond=債券(可增·防禦)、
   //       stock=個股、theme=主題 ETF、alt=另類(crypto 等) — 後三類不列增倉建議,落回 conviction 排序
-  'VTI': { name: 'Vanguard Total Stock', market: 'US', tsmcWeight: 0, techWeight: 0.37, cls: 'broad' },
+  'VTI': { name: 'Vanguard Total Stock', market: 'US', tsmcWeight: 0, techWeight: 0.36, cls: 'broad' },
   'QQQ': { name: 'Nasdaq 100', market: 'US', tsmcWeight: 0.02, techWeight: 0.54, cls: 'broad' },
   'VPL': { name: 'Vanguard Pacific', market: 'US', tsmcWeight: 0.05, techWeight: 0.21, cls: 'broad' },
-  'VGK': { name: 'Vanguard Europe', market: 'US', tsmcWeight: 0, techWeight: 0.10, cls: 'broad' },
+  'VGK': { name: 'Vanguard Europe', market: 'US', tsmcWeight: 0, techWeight: 0.09, cls: 'broad' },
   'TSLA': { name: 'Tesla', market: 'US', tsmcWeight: 0, techWeight: 1.0, cls: 'stock' },
   'TSM': { name: '台積電 ADR', market: 'US', tsmcWeight: 1.0, techWeight: 1.0, cls: 'stock' },
   'NVDA': { name: 'NVIDIA', market: 'US', tsmcWeight: 0, techWeight: 1.0, cls: 'stock' },
-  'VWO': { name: 'Vanguard Emerging', market: 'US', tsmcWeight: 0.16, techWeight: 0.25, cls: 'broad' },
+  'VWO': { name: 'Vanguard Emerging', market: 'US', tsmcWeight: 0.15, techWeight: 0.25, cls: 'broad' },
   'BRK.B': { name: '波克夏 B', market: 'US', tsmcWeight: 0, techWeight: 0, cls: 'stock' },
   'AAPL': { name: 'Apple', market: 'US', tsmcWeight: 0, techWeight: 1.0, cls: 'stock' },
   'GOOGL': { name: 'Alphabet', market: 'US', tsmcWeight: 0, techWeight: 1.0, cls: 'stock' },
-  'VEA': { name: 'Vanguard 成熟市場(除美)', market: 'US', tsmcWeight: 0, techWeight: 0.14, cls: 'broad' },
+  'VEA': { name: 'Vanguard 成熟市場(除美)', market: 'US', tsmcWeight: 0, techWeight: 0.15, cls: 'broad' },
   'ARKK': { name: '方舟創新', market: 'US', tsmcWeight: 0, techWeight: 0.85, cls: 'theme' },
   'IBIT': { name: 'iShares 比特幣', market: 'US', tsmcWeight: 0, techWeight: 0, cls: 'alt' },
   'ONDS': { name: 'Ondas(無人機)', market: 'US', tsmcWeight: 0, techWeight: 1.0, cls: 'stock' },
@@ -901,6 +917,10 @@ const STOCK_DEFS = {
   'DIS': { name: 'Disney', market: 'US', tsmcWeight: 0, techWeight: 0, cls: 'stock' },
   'SRTA': { name: 'SRTA(待確認)', market: 'US', tsmcWeight: 0, techWeight: 0, cls: 'stock' },
   'ARKX': { name: '方舟太空', market: 'US', tsmcWeight: 0, techWeight: 0.40, cls: 'theme' },
+  // VWRA:愛爾蘭註冊、LSE 美元計價、累積型;走複委託。以美元計價故放美股池,但「不屬美國境內資產」(不計入 NRA 遺產稅 $60k 線)
+  'VWRA': { name: 'Vanguard 全球(愛爾蘭·累積)', market: 'US', tsmcWeight: 0.017, techWeight: 0.35, cls: 'broad' },
+  'ANT': { name: 'Anthropic', market: 'US', tsmcWeight: 0, techWeight: 1.0, cls: 'stock' },
+  'SPCX': { name: 'SpaceX', market: 'US', tsmcWeight: 0, techWeight: 1.0, cls: 'stock' }, // 營收過半來自 AI(xAI),集中度上視為科技
 };
 
 // 美股 snapshot key → symbol 的單一對照表(輸入欄 id = in-us-<key>、cost key 同名)。
@@ -909,12 +929,14 @@ const US_KEYS = {
   vti:'VTI', qqq:'QQQ', vpl:'VPL', vgk:'VGK', tsla:'TSLA', tsm:'TSM', nvda:'NVDA', vwo:'VWO', brkb:'BRK.B',
   aapl:'AAPL', googl:'GOOGL', vea:'VEA', arkk:'ARKK', ibit:'IBIT', onds:'ONDS', iei:'IEI', arkg:'ARKG',
   fcx:'FCX', dis:'DIS', srta:'SRTA', arkx:'ARKX',
+  vwra:'VWRA', ant:'ANT', spcx:'SPCX',
 };
 
 // STOCK_DEFS 權重的估計基準季;指數成分會漂(0050 台積電含量 0.50→0.61→0.59),每季校正後更新此值(SOP §6)。
 // 2026-Q3 校正來源:0050/006208/0056/00929 = etfinfo/MoneyDJ/玩股網(T3,發行商揭露轉載,三站互證);VTI/VWO/VPL/VGK/VEA = Vanguard fact sheet(T1, 6/30);QQQ = stockanalysis 等彙整(T3)。
 // 口徑註記:VTI techWeight 用 Morningstar 式 ~37%(Vanguard ICB 口徑為 41%,較寬);0050 techWeight 0.88 = 電子類合計(半導體70+電零10+其他電子4+電腦週邊4)。
-const STOCK_DEFS_AS_OF = '2026-Q3';
+// 2026-Q4 校正來源:台股四檔 = 發行商揭露轉載(T3,10/31–12/4);VWRA = Vanguard 官網(T1,10/31)+ 科技類 T3;美股 ETF 皆 T3(官網未取得);VPL 科技各源差異大(20–24%)沿用 0.21。
+const STOCK_DEFS_AS_OF = '2026-Q4';
 // 比對當前季別:跨季即視為過期(複用 app 既有 news/KPI freshness 降級的同套思路)。
 function stockDefsFreshness() {
   const m = /^(\d{4})-Q([1-4])$/.exec(STOCK_DEFS_AS_OF);
@@ -929,8 +951,9 @@ function stockDefsFreshness() {
 
 // ETF 穿透含量表(單一標的的 ETF 內含,用於「真實單一曝險」;StOCK_DEFS 已涵蓋台積電/科技聚合,此處補單一個股重疊如 QQQ 內含 NVDA)
 const LOOKTHROUGH = {
-  'QQQ': { 'NVDA': 0.083 },  // 2026-Q3: stockanalysis 7/24(各源 8.3–8.9%,取最新)
-  'VTI': { 'NVDA': 0.064 },  // 2026-Q3: Vanguard fact sheet 6/30(T1)
+  'QQQ': { 'NVDA': 0.057 },  // 2026-Q4: 12/4(T3;另一源 6.3%)
+  'VTI': { 'NVDA': 0.064 },  // 2026-Q4: 6.44%(T3)
+  'VWRA': { 'NVDA': 0.046 }, // 2026-Q4: Vanguard 官網 10/31(T1)
 };
 
 // ===== DEFAULT DATA =====
