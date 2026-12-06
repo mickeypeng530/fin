@@ -641,6 +641,11 @@
           <div class="price-info" id="price-us-vwra"></div>
         </div>
         <div class="input-group">
+          <label>VWCG 歐洲(複委託)</label>
+          <input type="number" id="in-us-vwcg" placeholder="0" step="1" data-stock="VWCG" data-market="US">
+          <div class="price-info" id="price-us-vwcg"></div>
+        </div>
+        <div class="input-group">
           <label>ANT Anthropic</label>
           <input type="number" id="in-us-ant" placeholder="0" step="1" data-stock="ANT" data-market="US">
           <div class="price-info" id="price-us-ant"></div>
@@ -894,7 +899,7 @@ const STOCK_DEFS = {
   '0056': { name: '高股息', market: 'TW', tsmcWeight: 0, techWeight: 0.51 },
   '00720B': { name: '元大投資級公司債', market: 'TW', tsmcWeight: 0, techWeight: 0, cls: 'bond' },
   '00865B': { name: '國泰US短期公債', market: 'TW', tsmcWeight: 0, techWeight: 0, cls: 'bond' }, // 美元避險桶:累積型不配息、底層美債(算美元/債,不算美股缺口)
-  '00709': { name: '富邦歐洲', market: 'TW', tsmcWeight: 0, techWeight: 0.09, cls: 'broad' }, // 台掛歐股寬基:底層海外,不計台股超配;科技含量為指數概估,待校正
+  '00709': { name: '富邦歐洲', market: 'TW', tsmcWeight: 0, techWeight: 0.09, cls: 'broad' }, // 台掛歐股寬基(富時發展歐洲指數,科技 8.95%,2026-10-31 富邦官網):底層海外,不計台股超配
   '00929': { name: '復華台灣科技優息', market: 'TW', tsmcWeight: 0, techWeight: 0.80 },
   '00955': { name: '中信日本', market: 'TW', tsmcWeight: 0, techWeight: 0.30 },
   '2330': { name: '台積電', market: 'TW', tsmcWeight: 1.0, techWeight: 1.0 },
@@ -925,6 +930,7 @@ const STOCK_DEFS = {
   'ARKX': { name: '方舟太空', market: 'US', tsmcWeight: 0, techWeight: 0.40, cls: 'theme' },
   // VWRA:愛爾蘭註冊、LSE 美元計價、累積型;走複委託。以美元計價故放美股池,但「不屬美國境內資產」(不計入 NRA 遺產稅 $60k 線)
   'VWRA': { name: 'Vanguard 全球(愛爾蘭·累積)', market: 'US', tsmcWeight: 0.017, techWeight: 0.35, cls: 'broad' },
+  'VWCG': { name: 'Vanguard 歐洲(愛爾蘭·累積)', market: 'US', tsmcWeight: 0, techWeight: 0.09, cls: 'broad' }, // 與 00709 同指數,費用率 0.10%;LSE 美元計價,走複委託,非美國境內資產
   'ANT': { name: 'Anthropic', market: 'US', tsmcWeight: 0, techWeight: 1.0, cls: 'stock' },
   'SPCX': { name: 'SpaceX', market: 'US', tsmcWeight: 0, techWeight: 1.0, cls: 'stock' }, // 營收過半來自 AI(xAI),集中度上視為科技
 };
@@ -935,7 +941,7 @@ const US_KEYS = {
   vti:'VTI', qqq:'QQQ', vpl:'VPL', vgk:'VGK', tsla:'TSLA', tsm:'TSM', nvda:'NVDA', vwo:'VWO', brkb:'BRK.B',
   aapl:'AAPL', googl:'GOOGL', vea:'VEA', arkk:'ARKK', ibit:'IBIT', onds:'ONDS', iei:'IEI', arkg:'ARKG',
   fcx:'FCX', dis:'DIS', srta:'SRTA', arkx:'ARKX',
-  vwra:'VWRA', ant:'ANT', spcx:'SPCX',
+  vwra:'VWRA', ant:'ANT', spcx:'SPCX', vwcg:'VWCG',
 };
 
 // STOCK_DEFS 權重的估計基準季;指數成分會漂(0050 台積電含量 0.50→0.61→0.59),每季校正後更新此值(SOP §6)。
